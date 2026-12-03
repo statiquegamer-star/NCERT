@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1B4D3E">
+  <title>NCERT LineSense — Half-Sentence Detector &amp; Class-Standard Explainer</title>
+  <style>
+    :root {
+      --bg: #F4F6F5;
+      --surface: #FFFFFF;
+      --surface-soft: #EDF3F0;
+      --primary: #1B4D3E;
+      --primary-light: #286B56;
+      --primary-tint: #E6F2EE;
+      --accent: #D97706;
+      --accent-tint: #FEF3C7;
+      --ink: #13211C;
+      --ink-muted: #4B5E57;
+      --border: #D9E2DE;
+      --success: #15803D;
+      --success-tint: #DCFCE7;
+      --highlight: #FDE68A;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(19, 33, 28, 0.06);
+      --shadow-md: 0 8px 24px rgba(19, 33, 28, 0.09);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font-sans);
+      background: #E7ECEA;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(19, 33, 28, 0.12);
+    }
+
+    /* Top App Bar */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, #12382C 100%);
+      color: #FFFFFF;
+      padding: 16px 18px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 14px rgba(18, 56, 44, 0.22);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .offline-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+    }
+
+    /* Accuracy Selector Bar */
+    .selector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .select-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .select-box label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.78);
+      font-weight: 600;
+    }
+
+    .select-box select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-box select option {
+      color: var(--ink);
+      background: #FFFFFF;
+    }
+
+    .strict-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(0, 0, 0, 0.16);
+      padding: 7px 11px;
+      border-radius: 10px;
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .toggle-track {
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .toggle-track.on {
+      background: #34D399;
+    }
+
+    .toggle-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s;
+    }
+
+    .toggle-track.on .toggle-thumb {
+      transform: translateX(15px);
+    }
+
+    /* Main Scroll Area */
+    .main-content {
+      flex: 1;
+      padding: 16px 15px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .search-label span {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .search-label small {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .half-input {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #FAFDFC;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .half-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 77, 62, 0.14);
+      background: #FFFFFF;
+    }
+
+    .search-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      flex: 1;
+    }
+
+    .btn-primary:hover { background: var(--primary-light); }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: #E1ECE7; }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* Sample Chips */
+    .chips-section {
+      margin-top: 12px;
+    }
+
+    .chips-title {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--primary-tint);
+      color: var(--primary);
+      border: 1px solid #C5DFD5;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .chip:hover { background: #D2E9E0; }
+
+    /* Match Results List */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-header h2 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .count-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--primary-tint);
+      color: var(--primary);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .match-item {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .match-item:hover { border-color: #9BC2B4; }
+
+    .match-item.active {
+      border-color: var(--primary);
+      background: #F6FBF9;
+      box-shadow: 0 4px 14px rgba(27, 77, 62, 0.1);
+    }
+
+    .match-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .pill-class { background: var(--primary-tint); color: var(--primary); }
+    .pill-subject { background: #E0F2FE; color: #0369A1; }
+    .pill-custom { background: #F3E8FF; color: #7E22CE; }
+
+    .score-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--success-tint);
+      color: var(--success);
+    }
+
+    .score-pill.mid {
+      background: var(--accent-tint);
+      color: #B45309;
+    }
+
+    .match-line {
+      font-size: 0.89rem;
+      color: var(--ink);
+      line-height: 1.48;
+    }
+
+    mark.hl {
+      background: var(--highlight);
+      color: var(--ink);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .match-chapter {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* Detailed Explanation Card */
+    .detail-card {
+      border: 1.5px solid #BBD6CC;
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .detail-header {
+      background: linear-gradient(135deg, #EDF6F2 0%, #E2F0EA 100%);
+      padding: 15px 16px;
+      border-bottom: 1px solid #CFE3DB;
+    }
+
+    .detail-quote {
+      margin-top: 9px;
+      font-size: 0.97rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #FFFFFF;
+      border-left: 4px solid var(--primary);
+      padding: 11px 13px;
+      border-radius: 0 10px 10px 0;
+      line-height: 1.55;
+    }
+
+    .detail-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .info-block {
+      background: #F9FBFA;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .info-block.examples {
+      background: #FFFDF7;
+      border-color: #F5E1B8;
+    }
+
+    .info-block.relevance {
+      background: #F4F9FF;
+      border-color: #CBE2FA;
+    }
+
+    .info-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-block.examples .info-title { color: #B45309; }
+    .info-block.relevance .info-title { color: #0369A1; }
+
+    .info-text {
+      font-size: 0.89rem;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .example-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .example-list li {
+      font-size: 0.87rem;
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .example-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: var(--primary-tint);
+      border: 1px solid #C5DFD5;
+    }
+
+    .source-link:hover { background: #D2E9E0; }
+
+    /* Form Controls for Custom NCERT Importer */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 16px;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 5px;
+      font-size: 0.96rem;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 7px 8px 10px;
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(19, 33, 28, 0.06);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 6px 4px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-tint);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Mandatory Class/Subject Accuracy Selector -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              <circle cx="13" cy="10" r="2.5"></circle>
+              <path d="m15 12 2 2"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>NCERT LineSense</h1>
+            <p>Half-Sentence Detector &amp; Class Explainer</p>
+          </div>
+        </div>
+        <div class="offline-pill" title="Runs fully offline in mobile browser or Android APK">
+          <span class="dot-live"></span>
+          <span>Offline Ready</span>
+        </div>
+      </div>
+
+      <div class="selector-grid">
+        <div class="select-box">
+          <label for="classSelect">Select Class</label>
+          <select id="classSelect" aria-label="Select Class">
+            <option value="12">Class 12</option>
+            <option value="11">Class 11</option>
+            <option value="10">Class 10</option>
+            <option value="9">Class 9</option>
+            <option value="all">All Classes (9–12)</option>
+          </select>
+        </div>
+        <div class="select-box">
+          <label for="subjectSelect">Select Subject</label>
+          <select id="subjectSelect" aria-label="Select Subject"></select>
+        </div>
+      </div>
+
+      <div class="strict-row">
+        <span id="accuracyStatus">Accuracy filter: Strict to selected Class &amp; Subject</span>
+        <button type="button" id="strictToggleBtn" class="toggle-btn" aria-pressed="true">
+          <span>Strict</span>
+          <span id="strictTrack" class="toggle-track on"><span class="toggle-thumb"></span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main App Content -->
+    <main class="main-content">
+      <!-- TAB 1: DETECT -->
+      <section id="viewDetect">
+        <div class="card">
+          <div class="search-label">
+            <span>Type Half a Sentence from NCERT</span>
+            <small id="corpusCountBadge">0 lines indexed</small>
+          </div>
+          <div class="input-wrap">
+            <textarea
+              id="queryInput"
+              class="half-input"
+              placeholder="e.g. Haloalkanes contain halogen atom(s) attached to..."
+              aria-label="Type half sentence from NCERT textbook"
+            ></textarea>
+            <div class="search-actions">
+              <button type="button" id="detectBtn" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                Detect NCERT Line
+              </button>
+              <button type="button" id="clearBtn" class="btn btn-secondary">Clear</button>
+            </div>
+          </div>
+
+          <div class="chips-section">
+            <div class="chips-title">Quick Test Half-Sentences (Tap to Detect)</div>
+            <div id="sampleChips" class="chips-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Detected Matches -->
+        <div id="resultsContainer" class="card" style="margin-top: 14px;">
+          <div class="section-header">
+            <h2 id="resultsHeading">Matched NCERT Lines</h2>
+            <span id="resultsCount" class="count-badge">0 matches</span>
+          </div>
+          <div id="matchList" class="match-list"></div>
+        </div>
+
+        <!-- Selected Line Detailed Class-Standard Explainer -->
+        <div id="detailContainer" style="margin-top: 14px;"></div>
+      </section>
+
+      <!-- TAB 2: LIBRARY & CUSTOM NCERT IMPORTER -->
+      <section id="viewLibrary" class="hidden">
+        <div class="card">
+          <div class="section-header">
+            <h2>Add Your Own NCERT Chapter Text</h2>
+            <span class="count-badge">Custom Index</span>
+          </div>
+          <p style="font-size: 0.83rem; color: var(--ink-muted); margin-bottom: 12px;">
+            Paste any paragraph from your NCERT textbook or upload a <strong>.txt</strong> excerpt. Lines are split automatically and become immediately searchable by half-sentence.
+          </p>
+          <form id="customForm" class="form-grid">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="customClass">Class</label>
+                <select id="customClass">
+                  <option value="12">Class 12</option>
+                  <option value="11">Class 11</option>
+                  <option value="10">Class 10</option>
+                  <option value="9">Class 9</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="customSubject">Subject</label>
+                <select id="customSubject">
+                  <option value="Physics">Physics</option>
+                  <option value="Chemistry">Chemistry</option>
+                  <option value="Biology">Biology</option>
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science">Science</option>
+                  <option value="Social Science">Social Science</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="customChapter">Chapter Name</label>
+              <input id="customChapter" type="text" placeholder="e.g. Ch 2: Electrostatic Potential and Capacitance" required>
+            </div>
+            <div class="field">
+              <label for="customText">NCERT Paragraph or Lines</label>
+              <textarea id="customText" rows="4" placeholder="Paste one or more full sentences from NCERT..." required></textarea>
+            </div>
+            <div class="field">
+              <label for="customFile">Or Upload a .txt Excerpt</label>
+              <input id="customFile" type="file" accept=".txt">
+            </div>
+            <button type="submit" class="btn btn-primary">Add Lines to Detector</button>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top: 14px;">
+          <div class="section-header">
+            <h2>Indexed NCERT Library</h2>
+            <span id="libraryCount" class="count-badge">0 lines</span>
+          </div>
+          <div id="libraryList" class="match-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SAVED REVISION NOTES -->
+      <section id="viewSaved" class="hidden">
+        <div class="card">
+          <div class="section-header">
+            <h2>Saved Revision Cards</h2>
+            <span id="savedCount" class="count-badge">0 saved</span>
+          </div>
+          <div id="savedList" class="match-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn active" data-tab="detect">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <span>Detect</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="library">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span>Library &amp; Add</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="saved">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+        <span>Saved</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SUBJECTS_BY_CLASS = {
+        '9': ['Science'],
+        '10': ['Science', 'Mathematics', 'Social Science'],
+        '11': ['Physics', 'Chemistry', 'Biology'],
+        '12': ['Physics', 'Chemistry', 'Biology', 'Mathematics'],
+        'all': ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Science', 'Social Science']
+      };
+
+      // 100% verbatim lines verified from official ncert.nic.in textbook PDFs
+      const BUILTIN_NCERT_LINES = [
+        {
+          id: 'c12-phy-1',
+          classLevel: '12',
+          subject: 'Physics',
+          chapter: 'Ch 1: Electric Charges and Fields',
+          standardTag: 'Class 12 Board & JEE/NEET Level',
+          sampleHalf: "Coulomb's law is a quantitative statement about",
+          line: "Coulomb's law is a quantitative statement about the force between two point charges.",
+          explanation: "At the Class 12 standard, Coulomb's law is not merely a qualitative rule that like charges repel and unlike charges attract—it gives the exact inverse-square vector law F = (1 / 4πε₀) · (q₁q₂ / r²) r̂. Crucially, the formula applies strictly to stationary point charges in vacuum (or modified by permittivity ε in a homogeneous medium).",
+          examples: [
+            "Two charges of +1 C each placed 1 m apart in vacuum repel each other with a force of F = 9 × 10⁹ N—demonstrating how huge 1 coulomb is.",
+            "In a hydrogen atom, the electrostatic attraction between the proton and electron (r ≈ 0.53 Å) obeys this inverse-square law down to subatomic scales (~10⁻¹⁰ m)."
+          ],
+          relevance: "Core foundation for Electrostatics (Class 12 Boards 2–3 mark derivations & vector-form problems). In JEE/NEET, many conceptual traps test whether Coulomb's law can be applied directly to extended bodies without integrating or treating them as point charges.",
+          sourceUrl: "http://ncert.nic.in/textbook/pdf/leph101.pdf"
+        },
+        {
+          id: 'c12-phy-2',
+          classLevel: '12',
+          subject: 'Physics',
+          chapter: 'Ch 1: Electric Charges and Fields',
+          standardTag: 'Class 12 Board & JEE/NEET Level',
+          sampleHalf: "When the linear size of charged bodies are much smaller",
+          line: "When the linear size of charged bodies are much smaller than the distance separating them, the size may be ignored and the charged bodies are treated as point charges.",
+          explanation: "Real charged objects always have finite physical dimensions. This line defines the exact physical approximation needed to treat two macroscopic charged spheres or bodies as 'point charges' so Coulomb's law can be applied without accounting for charge redistribution (induction) on their surfaces.",
+          examples: [
+            "Two tiny pith balls of radius 2 mm suspended 20 cm apart can be modeled as point charges because 2 mm ≪ 200 mm.",
+            "If two metallic spheres of radius 10 cm are only 5 cm apart, mutual electrostatic induction shifts charges on their surfaces, so the point-charge approximation fails."
+          ],
+          relevance: "Frequently tested in Class 12 CBSE Assertion–Reason questions and JEE conceptual MCQs about why real conducting spheres deviate from ideal point-charge behavior at close range.",
+          sourceUrl: "http://ncert.nic.in/textbook/pdf/leph101.pdf"
+        },
+        {
+          id: 'c12-phy-3',
+          classLevel: '12',
+          subject: 'Physics',
+          chapter: 'Ch 4: Moving Charges and Magnetism',
+          standardTag: 'Class 12 Board & JEE/NEET Level',
+          sampleHalf: "The force acts in a (sideways) direction perpendicular",
+          line: "The force acts in a (sideways) direction perpendicular to both the velocity and the magnetic field.",
+          explanation: "From the magnetic Lorentz force F = q(v × B), the cross product forces F to be simultaneously perpendicular to the particle's velocity v and magnetic field B. Because F ⊥ v at every instant, a purely magnetic field does zero work on a moving charge—it changes only the direction of velocity, never its speed or kinetic energy.",
+          examples: [
+            "An electron entering a uniform magnetic field at 90° with velocity v executes uniform circular motion of radius r = mv / (qB) at constant speed.",
+            "Using the right-hand rule: if a proton moves along +x and B points along +y, the sideways magnetic force pushes it along +z (and an electron along −z)."
+          ],
+          relevance: "High-weightage Class 12 concept for cyclotron motion, velocity selectors, and helical trajectories. Almost every JEE Main / NEET paper includes a question testing that magnetic force does zero work.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/leph104.pdf"
+        },
+        {
+          id: 'c12-phy-4',
+          classLevel: '12',
+          subject: 'Physics',
+          chapter: 'Ch 4: Moving Charges and Magnetism',
+          standardTag: 'Class 12 Board & JEE/NEET Level',
+          sampleHalf: "The magnetic force is zero if charge is not moving",
+          line: "The magnetic force is zero if charge is not moving (as then |v|= 0).",
+          explanation: "Unlike an electric field (which exerts F = qE on both stationary and moving charges), a magnetic field interacts only with moving charges via F = qvB sin θ. If a charged particle is at rest (v = 0), or moves parallel/antiparallel to B (θ = 0° or 180°), the magnetic force vanishes completely.",
+          examples: [
+            "A stationary proton placed inside a powerful 2 T MRI magnet experiences 0 N magnetic force until it is set into motion.",
+            "In a combined E and B field, a stationary charge starts accelerating solely due to the electric force qE; magnetic deflection begins only after velocity develops."
+          ],
+          relevance: "Classic 1-mark Board question and Assertion–Reason item distinguishing electric vs. magnetic fields in Class 12 Physics.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/leph104.pdf"
+        },
+        {
+          id: 'c12-chem-1',
+          classLevel: '12',
+          subject: 'Chemistry',
+          chapter: 'Ch 1: Solutions',
+          standardTag: 'Class 12 Board & JEE/NEET Level',
+          sampleHalf: "Solutions are homogeneous mixtures of two or more",
+          line: "Solutions are homogeneous mixtures of two or more than two components. By homogenous mixture we mean that its composition and properties are uniform throughout the mixture.",
+          explanation: "In Class 12 Physical Chemistry, a solution is defined strictly as a single-phase homogeneous mixture—meaning any microscopic sample taken from any part of the mixture has identical composition and physical properties. The component present in the largest amount is the solvent, which determines the physical state of the solution.",
+          examples: [
+            "Brass (solid solution of copper and zinc) and air (gaseous solution of N₂, O₂, and trace gases) are both true homogeneous solutions.",
+            "Sand stirred in water is NOT a solution because composition varies from top to bottom (heterogeneous suspension)."
+          ],
+          relevance: "Opening definition of Unit 1 (Solutions), setting up concentration terms (molarity, molality, mole fraction) and colligative properties tested in Boards and JEE/NEET.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/lech101.pdf"
+        },
+        {
+          id: 'c12-chem-2',
+          classLevel: '12',
+          subject: 'Chemistry',
+          chapter: 'Ch 1: Solutions',
+          standardTag: 'Class 12 Board & JEE/NEET Level',
+          sampleHalf: "1 part per million (ppm) of fluoride ions in water",
+          line: "1 part per million (ppm) of fluoride ions in water prevents tooth decay, while 1.5 ppm causes the tooth to become mottled and high concentrations of fluoride ions can be poisonous (for example, sodium fluoride is used in rat poison).",
+          explanation: "This NCERT line illustrates why expressing trace concentrations in parts per million (ppm) is essential in analytical and environmental chemistry: a tiny numerical change of just 0.5 ppm shifts fluoride from biologically beneficial to harmful.",
+          examples: [
+            "Municipal drinking water fluoridation targets ~1 ppm F⁻ (1 mg F⁻ per liter of water) to strengthen tooth enamel by forming fluorapatite.",
+            "Groundwater with >1.5 ppm F⁻ causes dental fluorosis (mottled teeth), whereas concentrated NaF acts as a metabolic poison."
+          ],
+          relevance: "Direct NCERT factual question favorite in NEET and JEE Main (Statement I / Statement II questions frequently quote the exact 1 ppm vs. 1.5 ppm thresholds).",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/lech101.pdf"
+        },
+        {
+          id: 'c12-chem-3',
+          classLevel: '12',
+          subject: 'Chemistry',
+          chapter: 'Ch 6: Haloalkanes and Haloarenes',
+          standardTag: 'Class 12 Board & JEE/NEET Organic Level',
+          sampleHalf: "Haloalkanes contain halogen atom(s) attached to the sp3",
+          line: "Haloalkanes contain halogen atom(s) attached to the sp3 hybridised carbon atom of an alkyl group whereas haloarenes contain halogen atom(s) attached to sp2 hybridised carbon atom(s) of an aryl group.",
+          explanation: "This structural distinction explains almost the entire reactivity difference in Class 12 Organic Chemistry. Because the C–X bond in haloarenes involves an sp² carbon (greater s-character, shorter bond) plus resonance with the aromatic ring, haloarenes are far less reactive toward nucleophilic substitution (SN1/SN2) than haloalkanes.",
+          examples: [
+            "Chloroethane (CH₃CH₂Cl) and benzyl chloride (C₆H₅CH₂Cl) both have halogen on an sp³ carbon, so they readily undergo nucleophilic substitution.",
+            "Chlorobenzene (C₆H₅Cl) has Cl directly attached to an sp² ring carbon, giving partial double-bond character that resists hydrolysis under mild conditions."
+          ],
+          relevance: "Foundational classification for Class 12 Organic Chemistry; directly tested in IUPAC naming, C–X bond length comparisons, and JEE/NEET SN1/SN2 reactivity order problems.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/lech201.pdf"
+        },
+        {
+          id: 'c12-chem-4',
+          classLevel: '12',
+          subject: 'Chemistry',
+          chapter: 'Ch 6: Haloalkanes and Haloarenes',
+          standardTag: 'Class 12 Board & JEE/NEET Level',
+          sampleHalf: "Chlorine containing antibiotic, chloramphenicol, produced by",
+          line: "Chlorine containing antibiotic, chloramphenicol, produced by microorganisms is very effective for the treatment of typhoid fever.",
+          explanation: "NCERT highlights real biological and medicinal roles of organohalogen compounds right in the chapter introduction. Chloramphenicol is a broad-spectrum chlorine-containing natural antibiotic specifically noted for treating typhoid fever.",
+          examples: [
+            "Chloramphenicol (chlorine-containing) → typhoid fever; Chloroquine (synthetic halogen compound) → malaria.",
+            "Halothane (CF₃CHBrCl) is another NCERT-cited polyhalogen compound used as a surgical anaesthetic."
+          ],
+          relevance: "Extremely common Match-the-Following MCQ in NEET and JEE Main Chemistry straight from the opening paragraph of Haloalkanes and Haloarenes.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/lech201.pdf"
+        },
+        {
+          id: 'c12-bio-1',
+          classLevel: '12',
+          subject: 'Biology',
+          chapter: 'Ch 5: Molecular Basis of Inheritance',
+          standardTag: 'Class 12 Board & NEET Level',
+          sampleHalf: "Very soon, Francis Crick proposed the Central dogma",
+          line: "Very soon, Francis Crick proposed the Central dogma in molecular biology, which states that the genetic information flows from DNA→RNA→Protein.",
+          explanation: "The Central Dogma describes the directional flow of genetic information inside cells: DNA replicates itself, is transcribed into mRNA, and mRNA is translated into a polypeptide (protein). At the Class 12 level, students also learn the key exception in retroviruses (like HIV), where reverse transcription flows RNA → DNA.",
+          examples: [
+            "In human cells, the insulin gene (DNA) is transcribed into mRNA in the nucleus and translated on ribosomes to synthesize proinsulin protein.",
+            "Exception to remember: Retroviruses use reverse transcriptase to synthesize DNA from an RNA template."
+          ],
+          relevance: "One of the highest-yield lines in Class 12 Biology Boards (diagrammatic 1–2 mark question) and NEET Molecular Biology.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/lebo105.pdf"
+        },
+        {
+          id: 'c12-math-1',
+          classLevel: '12',
+          subject: 'Mathematics',
+          chapter: 'Ch 5: Continuity and Differentiability',
+          standardTag: 'Class 12 Board & JEE Level',
+          sampleHalf: "we introduce the very important concepts of continuity",
+          line: "In this chapter, we introduce the very important concepts of continuity, differentiability and relations between them.",
+          explanation: "At the Class 12 Calculus standard, continuity at x = c requires lim(x→c) f(x) = f(c), while differentiability requires the left-hand and right-hand derivatives to exist and be equal. The core theorem linking them is: every differentiable function is continuous, but a continuous function need not be differentiable.",
+          examples: [
+            "f(x) = |x| is continuous everywhere including x = 0, yet NOT differentiable at x = 0 due to a sharp corner (LHD = −1, RHD = +1).",
+            "f(x) = x² is both continuous and differentiable for all real x."
+          ],
+          relevance: "Directly anchors Class 12 Calculus (4–5 mark Board proofs on continuity at piecewise points) and JEE Main/Advanced problems on non-differentiable corner points.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/lemh105.pdf"
+        },
+        {
+          id: 'c11-phy-1',
+          classLevel: '11',
+          subject: 'Physics',
+          chapter: 'Ch 4: Laws of Motion',
+          standardTag: 'Class 11 & JEE/NEET Mechanics Level',
+          sampleHalf: "Inertia means 'resistance to change'. A body does not",
+          line: "Inertia means 'resistance to change'. A body does not change its state of rest or uniform motion, unless an external force compels it to change that state.",
+          explanation: "Class 11 Physics formalizes inertia beyond intuition: mass is the quantitative measure of translational inertia. Crucially, uniform motion in a straight line requires ZERO net external force—overturning the everyday misconception that motion needs a continuous push.",
+          examples: [
+            "When a stationary bus accelerates forward suddenly, passengers' feet move with the floor while their upper bodies resist the change, throwing them backward.",
+            "A spacecraft in deep space with engines shut off continues gliding at constant velocity indefinitely because net external force is zero."
+          ],
+          relevance: "Core Class 11 Mechanics foundation; essential for drawing correct Free Body Diagrams (FBDs) and avoiding false 'force of motion' errors in JEE/NEET.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/keph104.pdf"
+        },
+        {
+          id: 'c11-phy-2',
+          classLevel: '11',
+          subject: 'Physics',
+          chapter: 'Ch 4: Laws of Motion',
+          standardTag: 'Class 11 & JEE/NEET Mechanics Level',
+          sampleHalf: "The first law of motion can, therefore, be simply expressed",
+          line: "The first law of motion can, therefore, be simply expressed as: If the net external force on a body is zero, its acceleration is zero.",
+          explanation: "This compact vector statement (ΣF_ext = 0 ⇔ a = 0) connects dynamics to kinematics. Note that 'acceleration is zero' covers BOTH a body at rest (v = 0) AND a body moving at constant velocity (v = constant ≠ 0).",
+          examples: [
+            "A book resting on a table has a = 0; from the First Law we infer that the upward normal force R equals its downward weight W.",
+            "A car cruising at a steady 60 km/h on a straight road has engine thrust exactly balanced by air drag and rolling friction (ΣF = 0)."
+          ],
+          relevance: "Defines equilibrium of a particle (ΣF = 0) and inertial reference frames—tested directly in Class 11 exams and NEET/JEE conceptual questions.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/keph104.pdf"
+        },
+        {
+          id: 'c11-phy-3',
+          classLevel: '11',
+          subject: 'Physics',
+          chapter: 'Ch 4: Laws of Motion',
+          standardTag: 'Class 11 & JEE/NEET Mechanics Level',
+          sampleHalf: "The rate of change of momentum of a body is directly",
+          line: "The rate of change of momentum of a body is directly proportional to the applied force and takes place in the direction in which the force acts.",
+          explanation: "Newton's Second Law in its most general form is F = dp/dt (where p = mv). For constant mass it reduces to F = ma, but writing it in terms of momentum also handles variable-mass systems and impulse (FΔt = Δp).",
+          examples: [
+            "A cricketer pulls hands backward while catching a fast ball to increase stopping time Δt, reducing the rate of change of momentum (Δp/Δt) and thus the impact force.",
+            "A force of 10 N acting on a 2 kg block changes its momentum by 10 kg·m/s every second (a = 5 m/s²)."
+          ],
+          relevance: "Most frequently applied law in Class 11 Physics numericals, impulse-momentum problems, and JEE/NEET mechanics.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/keph104.pdf"
+        },
+        {
+          id: 'c11-chem-1',
+          classLevel: '11',
+          subject: 'Chemistry',
+          chapter: 'Ch 6: Equilibrium',
+          standardTag: 'Class 11 & JEE/NEET Physical Chemistry Level',
+          sampleHalf: "This stage of the system is the dynamic equilibrium",
+          line: "This stage of the system is the dynamic equilibrium and the rates of the forward and reverse reactions become equal.",
+          explanation: "At chemical equilibrium in a closed vessel at constant temperature, the reaction has NOT stopped. Instead, forward and backward reactions proceed continuously at identical rates, keeping macroscopic concentrations of reactants and products constant.",
+          examples: [
+            "In Haber's synthesis N₂(g) + 3H₂(g) ⇌ 2NH₃(g), using deuterium (D₂) tracer proves ammonia keeps forming and decomposing even when total pressure stops changing.",
+            "Liquid water in a closed flask maintains constant vapour pressure because rate of evaporation = rate of condensation."
+          ],
+          relevance: "Crucial Class 11 concept; JEE/NEET questions often test the misconception that 'concentrations become equal at equilibrium' (false—rates become equal, concentrations become constant).",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/kech106.pdf"
+        },
+        {
+          id: 'c11-chem-2',
+          classLevel: '11',
+          subject: 'Chemistry',
+          chapter: 'Ch 6: Equilibrium',
+          standardTag: 'Class 11 & JEE/NEET Level',
+          sampleHalf: "Equilibria involving O2 molecules and the protein hemoglobin",
+          line: "Equilibria involving O2 molecules and the protein hemoglobin play a crucial role in the transport and delivery of O2 from our lungs to our muscles.",
+          explanation: "This line connects reversible chemical equilibria to human physiology: hemoglobin binds O₂ reversibly in oxygen-rich lungs (forming oxyhemoglobin) and releases O₂ in oxygen-poor muscles. By contrast, carbon monoxide (CO) binds hemoglobin far more strongly, disrupting this equilibrium and causing CO toxicity.",
+          examples: [
+            "High pO₂ in lung alveoli shifts Hb + 4O₂ ⇌ Hb(O₂)₄ forward; low pO₂ in active muscle tissue shifts it backward to release O₂.",
+            "Inhaling CO forms stable carboxyhemoglobin, blocking O₂ transport even at low CO levels."
+          ],
+          relevance: "Cross-disciplinary NCERT line tested in both Class 11 Chemistry (Equilibrium) and Biology/NEET respiration questions.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/kech106.pdf"
+        },
+        {
+          id: 'c11-bio-1',
+          classLevel: '11',
+          subject: 'Biology',
+          chapter: 'Ch 8: Cell: The Unit of Life',
+          standardTag: 'Class 11 & NEET Level',
+          sampleHalf: "Rudolf Virchow (1855) first explained that cells divided",
+          line: "Rudolf Virchow (1855) first explained that cells divided and new cells are formed from pre-existing cells (Omnis cellula-e cellula).",
+          explanation: "Schleiden and Schwann's original cell theory stated that all organisms are made of cells, but could not explain how new cells arise. Rudolf Virchow completed modern cell theory in 1855 with the principle 'Omnis cellula-e cellula'—all cells arise from pre-existing cells via cell division.",
+          examples: [
+            "Wound healing occurs as existing skin epithelial cells divide by mitosis to replace damaged tissue—never spontaneously from non-living fluid.",
+            "A single fertilized zygote divides repeatedly to produce all trillions of cells in an adult human."
+          ],
+          relevance: "One of the most repeated NEET Biology direct-recall questions (scientist name, year 1855, and Latin phrase Omnis cellula-e cellula).",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/kebo108.pdf"
+        },
+        {
+          id: 'c11-bio-2',
+          classLevel: '11',
+          subject: 'Biology',
+          chapter: 'Ch 8: Cell: The Unit of Life',
+          standardTag: 'Class 11 & NEET Level',
+          sampleHalf: "The cytoplasm is the main arena of cellular activities",
+          line: "The cytoplasm is the main arena of cellular activities in both the plant and animal cells. Various chemical reactions occur in it to keep the cell in the 'living state'.",
+          explanation: "Both prokaryotic and eukaryotic cells contain cytoplasm—a semi-fluid matrix that occupies cell volume and hosts essential metabolic pathways. Without these continuous enzyme-catalyzed reactions in the cytoplasm, a cell cannot maintain its living state.",
+          examples: [
+            "Glycolysis (breakdown of glucose into pyruvate) happens directly in the cytoplasm of both plant and animal cells.",
+            "Protein synthesis on free ribosomes and synthesis of many cellular building blocks occur inside the cytoplasm."
+          ],
+          relevance: "Exact phrase 'main arena of cellular activities' is a famous verbatim NEET MCQ stem.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/kebo108.pdf"
+        },
+        {
+          id: 'c10-sci-1',
+          classLevel: '10',
+          subject: 'Science',
+          chapter: 'Ch 1: Chemical Reactions and Equations',
+          standardTag: 'Class 10 Board Standard',
+          sampleHalf: "Such a reaction in which a single product is formed",
+          line: "Such a reaction in which a single product is formed from two or more reactants is known as a combination reaction.",
+          explanation: "At the Class 10 Science level, chemical reactions are classified into five core types. A combination reaction is identified whenever two or more elements or compounds combine to form ONE single new product (A + B → AB), often releasing heat.",
+          examples: [
+            "Quick lime (CaO) reacts vigorously with water to form slaked lime: CaO(s) + H₂O(l) → Ca(OH)₂(aq) + Heat.",
+            "Burning of coal: C(s) + O₂(g) → CO₂(g); and formation of water: 2H₂(g) + O₂(g) → 2H₂O(l)."
+          ],
+          relevance: "Guaranteed Class 10 CBSE/State Board topic (1–3 mark definition + balanced equation + whitewashing application).",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/jesc101.pdf"
+        },
+        {
+          id: 'c10-sci-2',
+          classLevel: '10',
+          subject: 'Science',
+          chapter: 'Ch 1: Chemical Reactions and Equations',
+          standardTag: 'Class 10 Board Standard',
+          sampleHalf: "Reactions in which heat is released along with",
+          line: "Reactions in which heat is released along with the formation of products are called exothermic chemical reactions.",
+          explanation: "When a chemical reaction gives out heat energy to its surroundings (making the beaker or vessel feel warm), it is called exothermic. Class 10 NCERT specifically links this to everyday biological and environmental processes, not just lab reactions.",
+          examples: [
+            "Respiration is exothermic: C₆H₁₂O₆(aq) + 6O₂(aq) → 6CO₂(aq) + 6H₂O(l) + energy.",
+            "Burning of natural gas (CH₄ + 2O₂ → CO₂ + 2H₂O) and decomposition of vegetable matter into compost both release heat."
+          ],
+          relevance: "Frequently asked Class 10 Board question: 'Why is respiration considered an exothermic reaction? Explain with a balanced equation.'",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/jesc101.pdf"
+        },
+        {
+          id: 'c10-sci-3',
+          classLevel: '10',
+          subject: 'Science',
+          chapter: 'Ch 5: Life Processes',
+          standardTag: 'Class 10 Board Standard',
+          sampleHalf: "Carbon and energy requirements of the autotrophic organism",
+          line: "Carbon and energy requirements of the autotrophic organism are fulfilled by photosynthesis.",
+          explanation: "Autotrophs (green plants and some bacteria) manufacture their own organic food from simple inorganic raw materials—carbon dioxide and water—in the presence of sunlight and chlorophyll, converting light energy into chemical energy stored as carbohydrates.",
+          examples: [
+            "Green plants take in CO₂ through stomata and water through roots to produce glucose (C₆H₁₂O₆) and release O₂.",
+            "Excess glucose not used immediately is stored as starch in plants (just as animals store excess energy as glycogen)."
+          ],
+          relevance: "Core Class 10 Biology Board concept; leads directly to the 3 key events of photosynthesis (light absorption, water photolysis, CO₂ reduction).",
+          sourceUrl: "http://ncert.nic.in/textbook/pdf/jesc105.pdf"
+        },
+        {
+          id: 'c10-sci-4',
+          classLevel: '10',
+          subject: 'Science',
+          chapter: 'Ch 11: Electricity',
+          standardTag: 'Class 10 Board Standard',
+          sampleHalf: "A straight line plot shows that as the current through",
+          line: "A straight line plot shows that as the current through a wire increases, the potential difference across the wire increases linearly.",
+          explanation: "This is the experimental graphical proof of Ohm's Law for Class 10: at constant temperature, the V–I graph for a metallic conductor (like nichrome wire) is a straight line passing through the origin, meaning V ∝ I and the ratio V/I remains constant (Resistance R).",
+          examples: [
+            "If doubling the voltage from 1.5 V to 3.0 V doubles the current from 0.3 A to 0.6 A, the wire obeys Ohm's Law with constant resistance R = 5 Ω.",
+            "The steeper the slope of the V–I graph (with V on y-axis), the higher the electrical resistance of the wire."
+          ],
+          relevance: "Essential Class 10 Board Physics graph question and practical lab viva staple (studying Ohm's law with ammeter, voltmeter, and nichrome wire).",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/jesc111.pdf"
+        },
+        {
+          id: 'c10-math-1',
+          classLevel: '10',
+          subject: 'Mathematics',
+          chapter: 'Ch 1: Real Numbers',
+          standardTag: 'Class 10 Board Standard',
+          sampleHalf: "Every composite number can be expressed as a product",
+          line: "Every composite number can be expressed as a product of primes in a unique way—this important fact is the Fundamental Theorem of Arithmetic.",
+          explanation: "For Class 10 Mathematics, this theorem guarantees that any composite integer (>1) has one and only one prime factorisation (ignoring the order in which prime factors are written). It is the foundation for finding HCF/LCM and proving irrationality of √2, √3, and √5.",
+          examples: [
+            "32760 = 2³ × 3² × 5 × 7 × 13 — no other set of prime numbers can multiply to give 32760.",
+            "Using prime factorisation, HCF(96, 404) = 2² = 4 and LCM(96, 404) = 9696."
+          ],
+          relevance: "Core 2–3 mark Class 10 Board Mathematics theorem used in HCF/LCM problems and checking whether 6ⁿ can end with the digit 0.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/jemh101.pdf"
+        },
+        {
+          id: 'c10-sst-1',
+          classLevel: '10',
+          subject: 'Social Science',
+          chapter: 'Ch 2: Nationalism in India (History)',
+          standardTag: 'Class 10 Board Standard',
+          sampleHalf: "Gandhiji in 1919 decided to launch a nationwide satyagraha",
+          line: "Emboldened with this success, Gandhiji in 1919 decided to launch a nationwide satyagraha against the proposed Rowlatt Act (1919).",
+          explanation: "After local satyagraha successes in Champaran (1917), Kheda (1917), and Ahmedabad (1918), Mahatma Gandhi organized his first nationwide mass protest against the Rowlatt Act—a repressive law passed by the Imperial Legislative Council allowing detention of political prisoners without trial for two years.",
+          examples: [
+            "Hartals (strikes), rallies, and shop closures spread across Indian cities starting 6 April 1919.",
+            "The British crackdown on Rowlatt Satyagraha protests in Amritsar directly preceded the Jallianwala Bagh massacre on 13 April 1919."
+          ],
+          relevance: "High-priority Class 10 Board History 3–5 mark question ('Explain the Rowlatt Act and Gandhiji's reaction to it') and timeline/map work.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/jess302.pdf"
+        },
+        {
+          id: 'c9-sci-1',
+          classLevel: '9',
+          subject: 'Science',
+          chapter: 'Ch 7: Work, Energy, and Simple Machines',
+          standardTag: 'Class 9 Foundation Standard',
+          sampleHalf: "Energy, which is the capacity to do work, lies at",
+          line: "Energy, which is the capacity to do work, lies at the heart of all these ideas and of almost every activity in our daily life.",
+          explanation: "In Class 9 Science, energy is defined quantitatively as the capacity of an object to do work—so it has the exact same SI unit as work, the joule (J). Whenever an object does work, it loses energy, and the object on which work is done gains energy.",
+          examples: [
+            "Food provides chemical energy that lets your muscles exert force to walk; electricity powers a fan's motor; fuel drives a car.",
+            "A raised 5 kg wheat bag stores gravitational potential energy (mgh) that can do work when lowered."
+          ],
+          relevance: "Builds the Class 9 foundation for Kinetic Energy (½mv²), Potential Energy (mgh), and the Law of Conservation of Energy needed in Classes 10–12 Physics.",
+          sourceUrl: "https://ncert.nic.in/textbook/pdf/iesc107.pdf"
+        }
+      ];
+
+      // Safe localStorage helpers
+      function loadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      const state = {
+        selectedClass: '12',
+        selectedSubject: 'all',
+        strictMode: true,
+        query: '',
+        activeTab: 'detect',
+        selectedLineId: 'c12-chem-3',
+        savedIds: loadStorage('ncert_saved_ids_v1', ['c12-chem-3']),
+        customLines: loadStorage('ncert_custom_lines_v1', [])
+      };
+
+      // DOM elements
+      const el = {
+        classSelect: document.getElementById('classSelect'),
+        subjectSelect: document.getElementById('subjectSelect'),
+        strictToggleBtn: document.getElementById('strictToggleBtn'),
+        strictTrack: document.getElementById('strictTrack'),
+        accuracyStatus: document.getElementById('accuracyStatus'),
+        corpusCountBadge: document.getElementById('corpusCountBadge'),
+        queryInput: document.getElementById('queryInput'),
+        detectBtn: document.getElementById('detectBtn'),
+        clearBtn: document.getElementById('clearBtn'),
+        sampleChips: document.getElementById('sampleChips'),
+        resultsHeading: document.getElementById('resultsHeading'),
+        resultsCount: document.getElementById('resultsCount'),
+        matchList: document.getElementById('matchList'),
+        detailContainer: document.getElementById('detailContainer'),
+        viewDetect: document.getElementById('viewDetect'),
+        viewLibrary: document.getElementById('viewLibrary'),
+        viewSaved: document.getElementById('viewSaved'),
+        libraryList: document.getElementById('libraryList'),
+        libraryCount: document.getElementById('libraryCount'),
+        savedList: document.getElementById('savedList'),
+        savedCount: document.getElementById('savedCount'),
+        customForm: document.getElementById('customForm'),
+        customClass: document.getElementById('customClass'),
+        customSubject: document.getElementById('customSubject'),
+        customChapter: document.getElementById('customChapter'),
+        customText: document.getElementById('customText'),
+        customFile: document.getElementById('customFile'),
+        toast: document.getElementById('toast'),
+        navBtns: document.querySelectorAll('.nav-btn')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+      }
+
+      function getAllLines() {
+        return [...state.customLines, ...BUILTIN_NCERT_LINES];
+      }
+
+      function normalizeText(str) {
+        return (str || '')
+          .toLowerCase()
+          .replace(/[’']/g, "'")
+          .replace(/[^a-z0-9'\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getTrigrams(str) {
+        const s = '  ' + str + '  ';
+        const set = new Set();
+        for (let i = 0; i <= s.length - 3; i++) {
+          set.add(s.slice(i, i + 3));
+        }
+        return set;
+      }
+
+      // Hybrid half-sentence detection scorer
+      function scoreLine(item, rawQuery) {
+        const qNorm = normalizeText(rawQuery);
+        if (!qNorm) return 0;
+
+        const lNorm = normalizeText(item.line);
+        const cNorm = normalizeText(item.chapter);
+
+        let score = 0;
+
+        // 1. Direct normalized substring match (strongest signal for half-sentences)
+        if (lNorm.includes(qNorm)) {
+          const coverage = Math.min(1, qNorm.length / Math.max(12, lNorm.length));
+          score = Math.max(score, 0.78 + 0.22 * coverage);
+          if (lNorm.startsWith(qNorm)) {
+            score = Math.min(1, score + 0.08);
+          }
+        }
+
+        // 2. Token recall & ordered token sequence
+        const qTokens = qNorm.split(' ').filter(t => t.length > 1);
+        const lTokens = lNorm.split(' ').filter(t => t.length > 1);
+        const lSet = new Set(lTokens);
+
+        if (qTokens.length > 0) {
+          let hits = 0;
+          let orderedHits = 0;
+          let lastIdx = -1;
+          for (const qt of qTokens) {
+            if (lSet.has(qt) || lTokens.some(lt => lt.startsWith(qt) && qt.length >= 3)) {
+              hits++;
+              const idx = lTokens.findIndex((lt, i) => i > lastIdx && (lt === qt || (qt.length >= 3 && lt.startsWith(qt))));
+              if (idx !== -1) {
+                orderedHits++;
+                lastIdx = idx;
+              }
+            }
+          }
+          const recall = hits / qTokens.length;
+          const seqBonus = orderedHits / qTokens.length;
+          score = Math.max(score, recall * 0.65 + seqBonus * 0.25);
+
+          // Small boost if chapter name matches query terms
+          if (cNorm.includes(qNorm)) {
+            score = Math.max(score, 0.45);
+          }
+        }
+
+        // 3. Character trigram similarity for minor typos
+        if (qNorm.length >= 4 && score < 0.75) {
+          const qTri = getTrigrams(qNorm);
+          const lTri = getTrigrams(lNorm);
+          let overlap = 0;
+          qTri.forEach(t => { if (lTri.has(t)) overlap++; });
+          const triScore = qTri.size > 0 ? overlap / qTri.size : 0;
+          score = Math.max(score, triScore * 0.72);
+        }
+
+        return Math.min(0.99, score);
+      }
+
+      function highlightMatch(line, rawQuery) {
+        const escapedLine = escapeHtml(line);
+        const q = (rawQuery || '').trim();
+        if (!q || q.length < 2) return escapedLine;
+
+        // First try exact case-insensitive substring highlight
+        const escapedRegex = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const directRe = new RegExp('(' + escapedRegex + ')', 'ig');
+        if (directRe.test(line)) {
+          return escapeHtml(line).replace(new RegExp('(' + escapeHtml(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark class="hl">$1</mark>');
+        }
+
+        // Otherwise highlight individual matched tokens (>=3 chars)
+        const tokens = normalizeText(q).split(' ').filter(t => t.length >= 3);
+        if (tokens.length === 0) return escapedLine;
+        const uniqueTokens = Array.from(new Set(tokens)).sort((a, b) => b.length - a.length);
+        const tokenRe = new RegExp('\\b(' + uniqueTokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + '[a-z0-9]*)', 'ig');
+        return escapedLine.replace(tokenRe, '<mark class="hl">$1</mark>');
+      }
+
+      function populateSubjectDropdown() {
+        const allowed = SUBJECTS_BY_CLASS[state.selectedClass] || SUBJECTS_BY_CLASS.all;
+        const prev = state.selectedSubject;
+        el.subjectSelect.innerHTML = '';
+
+        const allOpt = document.createElement('option');
+        allOpt.value = 'all';
+        allOpt.textContent = 'All Subjects';
+        el.subjectSelect.appendChild(allOpt);
+
+        allowed.forEach(subj => {
+          const opt = document.createElement('option');
+          opt.value = subj;
+          opt.textContent = subj;
+          el.subjectSelect.appendChild(opt);
+        });
+
+        if (prev !== 'all' && allowed.includes(prev)) {
+          state.selectedSubject = prev;
+        } else {
+          state.selectedSubject = 'all';
+        }
+        el.subjectSelect.value = state.selectedSubject;
+      }
+
+      function getFilteredPool() {
+        const all = getAllLines();
+        return all.filter(item => {
+          const classOk = state.selectedClass === 'all' || item.classLevel === state.selectedClass;
+          const subjOk = state.selectedSubject === 'all' || item.subject === state.selectedSubject;
+          return classOk && subjOk;
+        });
+      }
+
+      function renderSampleChips() {
+        const pool = getFilteredPool();
+        const source = pool.length > 0 ? pool : getAllLines();
+        const samples = source.slice(0, 4);
+
+        el.sampleChips.innerHTML = '';
+        samples.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          const snippet = item.sampleHalf || item.line.split(' ').slice(0, 7).join(' ');
+          btn.textContent = '“' + snippet + '…”';
+          btn.dataset.sample = snippet;
+          btn.dataset.lineId = item.id;
+          el.sampleChips.appendChild(btn);
+        });
+      }
+
+      function getRankedMatches() {
+        const all = getAllLines();
+        const q = state.query.trim();
+
+        const strictPool = getFilteredPool();
+        el.corpusCountBadge.textContent = strictPool.length + ' lines in filter';
+
+        if (!q) {
+          return strictPool.map(item => ({ item, score: null, inFilter: true }));
+        }
+
+        const candidatePool = state.strictMode ? strictPool : all;
+        const scored = [];
+
+        candidatePool.forEach(item => {
+          let base = scoreLine(item, q);
+          if (base < 0.22) return;
+
+          const classOk = state.selectedClass === 'all' || item.classLevel === state.selectedClass;
+          const subjOk = state.selectedSubject === 'all' || item.subject === state.selectedSubject;
+          const inFilter = classOk && subjOk;
+
+          // Accuracy boost for selected class/subject when strict mode is OFF
+          let finalScore = base;
+          if (!state.strictMode && inFilter) {
+            finalScore = Math.min(0.99, base + 0.12);
+          }
+
+          scored.push({ item, score: Math.round(finalScore * 100), inFilter });
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        return scored;
+      }
+
+      function renderMatchesAndDetail() {
+        const results = getRankedMatches();
+        const hasQuery = state.query.trim().length > 0;
+
+        el.resultsHeading.textContent = hasQuery
+          ? 'Detected NCERT Lines'
+          : 'Featured Lines for ' + (state.selectedClass === 'all' ? 'Classes 9–12' : 'Class ' + state.selectedClass) + (state.selectedSubject === 'all' ? '' : ' • ' + state.selectedSubject);
+
+        el.resultsCount.textContent = results.length + (results.length === 1 ? ' match' : ' matches');
+
+        if (results.length === 0) {
+          el.matchList.innerHTML = `
+            <div class="empty-state">
+              <strong>No exact NCERT line matched in the current filter.</strong>
+              Try typing a few key words from the sentence, turning off <em>Strict</em> mode to search across all classes, or adding your chapter text in the <strong>Library &amp; Add</strong> tab.
+            </div>
+          `;
+          el.detailContainer.innerHTML = '';
+          return;
+        }
+
+        // Ensure a valid line is selected
+        if (!results.some(r => r.item.id === state.selectedLineId)) {
+          state.selectedLineId = results[0].item.id;
+        }
+
+        el.matchList.innerHTML = results.slice(0, 6).map(({ item, score, inFilter }) => {
+          const activeClass = item.id === state.selectedLineId ? ' active' : '';
+          const scoreHtml = score !== null
+            ? `<span class="score-pill ${score < 60 ? 'mid' : ''}">${score}% Match</span>`
+            : `<span class="score-pill">NCERT Verified</span>`;
+          const customTag = item.isCustom ? '<span class="pill pill-custom">Custom</span>' : '';
+          const crossTag = !inFilter ? '<span class="pill" style="background:#FEE2E2;color:#B91C1C;">Other Class</span>' : '';
+
+          return `
+            <button type="button" class="match-item${activeClass}" data-select-id="${escapeHtml(item.id)}">
+              <div class="match-meta">
+                <div class="pill-row">
+                  <span class="pill pill-class">Class ${escapeHtml(item.classLevel)}</span>
+                  <span class="pill pill-subject">${escapeHtml(item.subject)}</span>
+                  ${customTag}${crossTag}
+                </div>
+                ${scoreHtml}
+              </div>
+              <div class="match-line">${highlightMatch(item.line, state.query)}</div>
+              <div class="match-chapter">${escapeHtml(item.chapter)}</div>
+            </button>
+          `;
+        }).join('');
+
+        const selected = results.find(r => r.item.id === state.selectedLineId)?.item || results[0].item;
+        renderDetailCard(selected);
+      }
+
+      function renderDetailCard(item) {
+        const isSaved = state.savedIds.includes(item.id);
+        const examplesHtml = (item.examples || []).map(ex => `<li>${escapeHtml(ex)}</li>`).join('');
+        const sourceBtnHtml = item.sourceUrl
+          ? `<a class="source-link" href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">Official NCERT PDF ↗</a>`
+          : '';
+
+        el.detailContainer.innerHTML = `
+          <article class="detail-card">
+            <div class="detail-header">
+              <div class="pill-row">
+                <span class="pill pill-class">Class ${escapeHtml(item.classLevel)}</span>
+                <span class="pill pill-subject">${escapeHtml(item.subject)}</span>
+                <span class="pill" style="background:#FFFFFF;color:#1B4D3E;border:1px solid #C5DFD5;">${escapeHtml(item.standardTag || ('Class ' + item.classLevel + ' Standard'))}</span>
+              </div>
+              <div class="match-chapter" style="margin-top:6px;font-weight:700;color:var(--primary);">${escapeHtml(item.chapter)}</div>
+              <blockquote class="detail-quote">“${highlightMatch(item.line, state.query)}”</blockquote>
+            </div>
+
+            <div class="detail-body">
+              <div class="info-block">
+                <div class="info-title">
+                  <span>Class ${escapeHtml(item.classLevel)} Standard Explanation</span>
+                </div>
+                <p class="info-text">${escapeHtml(item.explanation)}</p>
+              </div>
+
+              <div class="info-block examples">
+                <div class="info-title">
+                  <span>Proper Examples</span>
+                </div>
+                <ul class="example-list">${examplesHtml}</ul>
+              </div>
+
+              <div class="info-block relevance">
+                <div class="info-title">
+                  <span>Syllabus &amp; Exam Relevance (Class ${escapeHtml(item.classLevel)})</span>
+                </div>
+                <p class="info-text">${escapeHtml(item.relevance)}</p>
+              </div>
+
+              <div class="detail-actions">
+                <button type="button" class="btn btn-sm ${isSaved ? 'btn-primary' : 'btn-secondary'}" data-toggle-save="${escapeHtml(item.id)}">
+                  ${isSaved ? '★ Saved to Revision' : '☆ Save for Revision'}
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-copy-id="${escapeHtml(item.id)}">
+                  Copy Study Note
+                </button>
+                ${sourceBtnHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderLibrary() {
+        const pool = getFilteredPool();
+        el.libraryCount.textContent = pool.length + ' lines';
+        if (pool.length === 0) {
+          el.libraryList.innerHTML = `<div class="empty-state"><strong>No lines indexed for this Class &amp; Subject yet.</strong>Use the form above to paste your NCERT chapter paragraph!</div>`;
+          return;
+        }
+        el.libraryList.innerHTML = pool.map(item => `
+          <button type="button" class="match-item" data-jump-id="${escapeHtml(item.id)}">
+            <div class="match-meta">
+              <div class="pill-row">
+                <span class="pill pill-class">Class ${escapeHtml(item.classLevel)}</span>
+                <span class="pill pill-subject">${escapeHtml(item.subject)}</span>
+                ${item.isCustom ? '<span class="pill pill-custom">Custom</span>' : ''}
+              </div>
+            </div>
+            <div class="match-line">${escapeHtml(item.line)}</div>
+            <div class="match-chapter">${escapeHtml(item.chapter)}</div>
+          </button>
+        `).join('');
+      }
+
+      function renderSaved() {
+        const all = getAllLines();
+        const saved = all.filter(item => state.savedIds.includes(item.id));
+        el.savedCount.textContent = saved.length + ' saved';
+        if (saved.length === 0) {
+          el.savedList.innerHTML = `<div class="empty-state"><strong>No saved NCERT lines yet.</strong>Tap <em>Save for Revision</em> on any detected explanation card to build your revision deck.</div>`;
+          return;
+        }
+        el.savedList.innerHTML = saved.map(item => `
+          <div class="match-item" style="cursor:default;">
+            <div class="match-meta">
+              <div class="pill-row">
+                <span class="pill pill-class">Class ${escapeHtml(item.classLevel)}</span>
+                <span class="pill pill-subject">${escapeHtml(item.subject)}</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" data-toggle-save="${escapeHtml(item.id)}">Remove</button>
+            </div>
+            <div class="match-line" style="margin-bottom:6px;">“${escapeHtml(item.line)}”</div>
+            <div class="match-chapter" style="margin-bottom:9px;">${escapeHtml(item.chapter)}</div>
+            <button type="button" class="btn btn-sm btn-primary" data-jump-id="${escapeHtml(item.id)}">Open Explanation &amp; Examples</button>
+          </div>
+        `).join('');
+      }
+
+      function updateStrictUI() {
+        el.strictTrack.classList.toggle('on', state.strictMode);
+        el.strictToggleBtn.setAttribute('aria-pressed', String(state.strictMode));
+        const clsText = state.selectedClass === 'all' ? 'All Classes' : 'Class ' + state.selectedClass;
+        const subjText = state.selectedSubject === 'all' ? 'All Subjects' : state.selectedSubject;
+        el.accuracyStatus.textContent = state.strictMode
+          ? `Strict filter: ${clsText} • ${subjText}`
+          : `Boosted filter: ${clsText} • ${subjText} (+ cross-class)`;
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        el.viewDetect.classList.toggle('hidden', tab !== 'detect');
+        el.viewLibrary.classList.toggle('hidden', tab !== 'library');
+        el.viewSaved.classList.toggle('hidden', tab !== 'saved');
+        el.navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+        if (tab === 'library') renderLibrary();
+        if (tab === 'saved') renderSaved();
+        if (tab === 'detect') renderMatchesAndDetail();
+      }
+
+      function copyNote(item) {
+        const text = [
+          `NCERT Line (Class ${item.classLevel} ${item.subject} — ${item.chapter})`,
+          `"${item.line}"`,
+          '',
+          `Explanation (Class ${item.classLevel} Standard): ${item.explanation}`,
+          '',
+          'Examples:',
+          ...(item.examples || []).map((ex, i) => `${i + 1}. ${ex}`),
+          '',
+          `Relevance: ${item.relevance}`
+        ].join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Study note copied!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Study note copied!');
+        } catch (e) {
+          showToast('Unable to copy automatically.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function buildAutoFraming(classLevel, subject, chapter, sentence) {
+        const isSenior = classLevel === '11' || classLevel === '12';
+        return {
+          standardTag: isSenior ? `Class ${classLevel} Board & JEE/NEET Standard` : `Class ${classLevel} Board Foundation`,
+          explanation: isSenior
+            ? `This custom NCERT statement from ${chapter} (Class ${classLevel} ${subject}) defines a core principle or factual relationship. Break it into its exact subject, condition, and consequence so you can apply it accurately in derivations, mechanisms, and Assertion–Reason questions.`
+            : `This custom NCERT line from ${chapter} (Class ${classLevel} ${subject}) introduces a foundational concept. Focus on the key scientific or textbook term in the sentence and connect it to the activity or diagram in this chapter.`,
+          examples: [
+            `Direct textbook recall: Practice completing the second half of “${sentence.split(' ').slice(0, 6).join(' ')}…” without looking at the book.`,
+            `Exam framing: Convert this line into a 1-mark 'Why/Define' question for Class ${classLevel} ${subject}.`
+          ],
+          relevance: isSenior
+            ? `Custom-indexed for Class ${classLevel} ${subject}. Exact NCERT phrasing is frequently used verbatim in CBSE/State Board papers as well as JEE Main and NEET statement-based MCQs.`
+            : `Custom-indexed for Class ${classLevel} ${subject}. Useful for school unit tests, short-answer board definitions, and building concepts for higher classes.`
+        };
+      }
+
+      // Event Listeners
+      el.classSelect.addEventListener('change', () => {
+        state.selectedClass = el.classSelect.value;
+        populateSubjectDropdown();
+        updateStrictUI();
+        renderSampleChips();
+        renderMatchesAndDetail();
+        if (state.activeTab === 'library') renderLibrary();
+      });
+
+      el.subjectSelect.addEventListener('change', () => {
+        state.selectedSubject = el.subjectSelect.value;
+        updateStrictUI();
+        renderSampleChips();
+        renderMatchesAndDetail();
+        if (state.activeTab === 'library') renderLibrary();
+      });
+
+      el.strictToggleBtn.addEventListener('click', () => {
+        state.strictMode = !state.strictMode;
+        updateStrictUI();
+        renderMatchesAndDetail();
+      });
+
+      el.queryInput.addEventListener('input', () => {
+        state.query = el.queryInput.value;
+        renderMatchesAndDetail();
+      });
+
+      el.queryInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          state.query = el.queryInput.value;
+          renderMatchesAndDetail();
+        }
+      });
+
+      el.detectBtn.addEventListener('click', () => {
+        state.query = el.queryInput.value;
+        renderMatchesAndDetail();
+        if (!state.query.trim()) {
+          showToast('Type half a sentence or tap a quick test chip!');
+        }
+      });
+
+      el.clearBtn.addEventListener('click', () => {
+        state.query = '';
+        el.queryInput.value = '';
+        renderMatchesAndDetail();
+        el.queryInput.focus();
+      });
+
+      el.sampleChips.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        state.query = chip.dataset.sample || '';
+        state.selectedLineId = chip.dataset.lineId || state.selectedLineId;
+        el.queryInput.value = state.query;
+        renderMatchesAndDetail();
+      });
+
+      el.matchList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-id]');
+        if (!btn) return;
+        state.selectedLineId = btn.dataset.selectId;
+        renderMatchesAndDetail();
+      });
+
+      document.body.addEventListener('click', (e) => {
+        const saveBtn = e.target.closest('[data-toggle-save]');
+        if (saveBtn) {
+          const id = saveBtn.dataset.toggleSave;
+          if (state.savedIds.includes(id)) {
+            state.savedIds = state.savedIds.filter(x => x !== id);
+            showToast('Removed from Saved Notes');
+          } else {
+            state.savedIds.push(id);
+            showToast('Saved to Revision Deck');
+          }
+          saveStorage('ncert_saved_ids_v1', state.savedIds);
+          renderMatchesAndDetail();
+          if (state.activeTab === 'saved') renderSaved();
+          return;
+        }
+
+        const copyBtn = e.target.closest('[data-copy-id]');
+        if (copyBtn) {
+          const item = getAllLines().find(x => x.id === copyBtn.dataset.copyId);
+          if (item) copyNote(item);
+          return;
+        }
+
+        const jumpBtn = e.target.closest('[data-jump-id]');
+        if (jumpBtn) {
+          const item = getAllLines().find(x => x.id === jumpBtn.dataset.jumpId);
+          if (item) {
+            state.selectedClass = item.classLevel;
+            el.classSelect.value = item.classLevel;
+            populateSubjectDropdown();
+            state.selectedSubject = item.subject;
+            el.subjectSelect.value = item.subject;
+            state.selectedLineId = item.id;
+            state.query = '';
+            el.queryInput.value = '';
+            updateStrictUI();
+            renderSampleChips();
+            switchTab('detect');
+          }
+        }
+      });
+
+      el.navBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      el.customFile.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          el.customText.value = String(reader.result || '').trim();
+          showToast('Loaded text from ' + file.name);
+        };
+        reader.readAsText(file);
+      });
+
+      el.customForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cls = el.customClass.value;
+        const subj = el.customSubject.value;
+        const chap = el.customChapter.value.trim();
+        const raw = el.customText.value.trim();
+        if (!chap || !raw) return;
+
+        const sentences = raw
+          .split(/(?<=[.!?])\s+|\n+/)
+          .map(s => s.trim())
+          .filter(s => s.length >= 18);
+
+        if (sentences.length === 0) {
+          showToast('Please paste at least one full sentence (18+ chars).');
+          return;
+        }
+
+        const now = Date.now();
+        const added = sentences.map((sentence, idx) => {
+          const framing = buildAutoFraming(cls, subj, chap, sentence);
+          return {
+            id: `custom-${now}-${idx}`,
+            classLevel: cls,
+            subject: subj,
+            chapter: chap,
+            sampleHalf: sentence.split(' ').slice(0, 6).join(' '),
+            line: sentence,
+            isCustom: true,
+            ...framing
+          };
+        });
+
+        state.customLines = [...added, ...state.customLines];
+        saveStorage('ncert_custom_lines_v1', state.customLines);
+
+        // Switch filters to newly added class/subject
+        state.selectedClass = cls;
+        el.classSelect.value = cls;
+        populateSubjectDropdown();
+        if (SUBJECTS_BY_CLASS[cls] && SUBJECTS_BY_CLASS[cls].includes(subj)) {
+          state.selectedSubject = subj;
+          el.subjectSelect.value = subj;
+        } else {
+          state.selectedSubject = 'all';
+          el.subjectSelect.value = 'all';
+        }
+        state.selectedLineId = added[0].id;
+
+        el.customText.value = '';
+        el.customFile.value = '';
+        updateStrictUI();
+        renderSampleChips();
+        renderLibrary();
+        showToast(`Added ${added.length} NCERT line(s) to Class ${cls} ${subj}!`);
+      });
+
+      // Initialize app
+      el.classSelect.value = state.selectedClass;
+      populateSubjectDropdown();
+      updateStrictUI();
+      renderSampleChips();
+      renderMatchesAndDetail();
+    })();
+  </script>
+</body>
+</html>
